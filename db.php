@@ -1,9 +1,9 @@
 <?php
 // db.php — Database connection only
-$host = 'sql213.infinityfree.com';
-$dbname = 'if0_41442565_onontoac';
-$username = 'if0_41442565';
-$password = 'eeDvc2EsQQljIvL';
+$host = 'your Host name ';
+$dbname = 'Your Database Name';
+$username = 'Username';
+$password = 'Password';
 
 try {
     $pdo = new PDO("mysql:host=$host;dbname=$dbname;charset=utf8", $username, $password);
