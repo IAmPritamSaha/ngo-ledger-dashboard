@@ -1,4 +1,4 @@
-# 🕊️ Ononto Welfare — Transparent Accounts Dashboard
+#  Ononto Welfare — Transparent Accounts Dashboard
 
 A financial transparency portal built for **Ononto Welfare Society** (Howrah, W.B.). This project is designed to bridge the trust gap between NGOs and donors by providing real-time, granular breakdowns of every rupee donated and spent on active welfare schemes.
 
@@ -21,8 +21,7 @@ In the non-profit sector, transparency is the key to donor retention. This dashb
 As part of my focus on building practical web solutions, I used the following technologies for this project:
 
 * **Frontend:** HTML5, CSS3 (Custom Glassmorphism UI), JavaScript (ES6+)
-* **Deployment:** Netlify
-* **Design Tools:** Canva (for branding assets)
+* **Deployment:** Infinityfree
 
 ---
 
@@ -44,4 +43,4 @@ I am **Pritam Saha**, a Web Developer from Howrah, India. I specialize in buildi
 
 ## 📄 License
 This project is part of my professional portfolio. 
-© 2025 Ononto Welfare Society & Pritam Saha.
+© 2025 Ononto Welfare & Pritam Saha.
