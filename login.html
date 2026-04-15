@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Accounts — Login</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --saffron: #FF6B2B;
+    --saffron-deep: #E8550F;
+    --green: #138808;
+    --green-light: #1aaa0a;
+    --navy: #0a1628;
+    --cream: #FFF9F0;
+    --gold: #F0A500;
+    --white: #ffffff;
+    --gray: #64748b;
+    --error: #ef4444;
+    --radius: 16px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  /* Animated background */
+  .bg-anim {
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,107,43,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(19,136,8,0.10) 0%, transparent 60%),
+                radial-gradient(ellipse at 50% 80%, rgba(240,165,0,0.08) 0%, transparent 60%);
+    animation: bgShift 8s ease-in-out infinite alternate;
+  }
+  @keyframes bgShift {
+    0%   { opacity: 0.7; transform: scale(1); }
+    100% { opacity: 1;   transform: scale(1.05); }
+  }
+
+  /* Floating particles */
+  .particle {
+    position: fixed;
+    border-radius: 50%;
+    opacity: 0.06;
+    animation: float linear infinite;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+    10%  { opacity: 0.06; }
+    90%  { opacity: 0.06; }
+    100% { transform: translateY(-100px) rotate(720deg); opacity: 0; }
+  }
+
+  /* Grid lines */
+  .grid-lines {
+    position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .login-wrap {
+    position: relative; z-index: 10;
+    width: 100%; max-width: 460px;
+    padding: 20px;
+    animation: slideUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
+  }
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(40px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .card {
+    background: rgba(255,255,255,0.04);
+    backdrop-filter: blur(30px);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 24px;
+    padding: 48px 44px;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,107,43,0.08) inset;
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 36px;
+  }
+
+  .logo-icon {
+    width: 72px; height: 72px;
+    background: linear-gradient(135deg, var(--saffron), var(--gold));
+    border-radius: 20px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 32px;
+    margin-bottom: 18px;
+    box-shadow: 0 12px 32px rgba(255,107,43,0.35);
+    animation: iconPulse 3s ease-in-out infinite;
+  }
+  @keyframes iconPulse {
+    0%,100% { box-shadow: 0 12px 32px rgba(255,107,43,0.35); }
+    50%      { box-shadow: 0 12px 48px rgba(255,107,43,0.6); }
+  }
+
+  .logo-area h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--cream);
+    letter-spacing: -0.5px;
+    line-height: 1.2;
+  }
+  .logo-area p {
+    color: rgba(255,249,240,0.45);
+    font-size: 13px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .tricolor {
+    display: flex;
+    width: 80px;
+    height: 3px;
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 12px auto 0;
+  }
+  .tricolor span:nth-child(1) { flex: 1; background: var(--saffron); }
+  .tricolor span:nth-child(2) { flex: 1; background: var(--white); }
+  .tricolor span:nth-child(3) { flex: 1; background: var(--green); }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+  .form-group label {
+    display: block;
+    color: rgba(255,249,240,0.6);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .input-wrap {
+    position: relative;
+  }
+  .input-wrap .icon {
+    position: absolute; left: 16px; top: 50%; transform: translateY(-50%);
+    font-size: 16px; opacity: 0.45;
+  }
+  .input-wrap input {
+    width: 100%;
+    background: rgba(255,255,255,0.06);
+    border: 1.5px solid rgba(255,255,255,0.09);
+    border-radius: 12px;
+    padding: 14px 16px 14px 46px;
+    color: var(--cream);
+    font-size: 15px;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.25s;
+    outline: none;
+  }
+  .input-wrap input::placeholder { color: rgba(255,249,240,0.25); }
+  .input-wrap input:focus {
+    border-color: var(--saffron);
+    background: rgba(255,107,43,0.06);
+    box-shadow: 0 0 0 4px rgba(255,107,43,0.12);
+  }
+  .input-wrap .toggle-pw {
+    position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+    cursor: pointer; font-size: 16px; opacity: 0.4;
+    transition: opacity 0.2s;
+    background: none; border: none; color: var(--cream);
+  }
+  .input-wrap .toggle-pw:hover { opacity: 0.8; }
+
+  .remember-row {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+  }
+  .remember-row input[type="checkbox"] {
+    width: 16px; height: 16px; accent-color: var(--saffron); cursor: pointer;
+  }
+  .remember-row label {
+    color: rgba(255,249,240,0.5);
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .btn-login {
+    width: 100%;
+    background: linear-gradient(135deg, var(--saffron), var(--saffron-deep));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 16px;
+    font-weight: 600;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    letter-spacing: 0.3px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 24px rgba(255,107,43,0.35);
+  }
+  .btn-login:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px rgba(255,107,43,0.5);
+  }
+  .btn-login:active { transform: translateY(0); }
+  .btn-login.loading { pointer-events: none; opacity: 0.7; }
+  .btn-login .btn-text { transition: opacity 0.2s; }
+  .btn-login .spinner {
+    display: none;
+    position: absolute; inset: 0;
+    align-items: center; justify-content: center;
+  }
+  .btn-login.loading .btn-text { opacity: 0; }
+  .btn-login.loading .spinner { display: flex; }
+
+  .spinner-ring {
+    width: 20px; height: 20px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .alert {
+    padding: 12px 16px;
+    border-radius: 10px;
+    font-size: 13.5px;
+    margin-bottom: 18px;
+    display: none;
+    animation: fadeIn 0.3s;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .alert.error   { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+  .alert.success { background: rgba(19,136,8,0.15);  border: 1px solid rgba(19,136,8,0.4);  color: #86efac; }
+  .alert.show    { display: block; }
+
+  .footer-note {
+    text-align: center;
+    margin-top: 28px;
+    color: rgba(255,249,240,0.25);
+    font-size: 12px;
+    line-height: 1.8;
+  }
+  .footer-note strong { color: rgba(255,107,43,0.5); }
+
+  @media (max-width: 480px) {
+    .card { padding: 36px 28px; }
+    .logo-area h1 { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-anim"></div>
+<div class="grid-lines"></div>
+
+<!-- Floating particles -->
+<script>
+  for(let i=0;i<12;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const size=Math.random()*80+30;
+    p.style.cssText=`width:${size}px;height:${size}px;left:${Math.random()*100}%;background:hsl(${[20,130,45][Math.floor(Math.random()*3)]},80%,60%);animation-duration:${Math.random()*15+10}s;animation-delay:${Math.random()*10}s;`;
+    document.body.appendChild(p);
+  }
+</script>
+
+<div class="login-wrap">
+  <div class="card">
+    <div class="logo-area">
+           <div class="icon"><img src="1.ico" style="width:32px;height:32px;object-fit:contain;"></div>
+      <h1>Ononto Welfare</h1>
+      <p>NGO Accounts Portal</p>
+      <div class="tricolor"><span></span><span></span><span></span></div>
+    </div>
+
+    <div class="alert error" id="alertBox"></div>
+
+    <div class="form-group">
+      <label>Username</label>
+      <div class="input-wrap">
+        <span class="icon">👤</span>
+        <input type="text" id="username" placeholder="Enter your username" autocomplete="username">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Password</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="password" placeholder="Enter your password" autocomplete="current-password">
+        <button class="toggle-pw" onclick="togglePw()" type="button" id="eyeBtn">👁️</button>
+      </div>
+    </div>
+
+    <div class="remember-row">
+      <input type="checkbox" id="remember">
+      <label for="remember">Remember me for 30 days</label>
+    </div>
+
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">
+      <span class="btn-text">Sign In →</span>
+      <span class="spinner"><span class="spinner-ring"></span></span>
+    </button>
+
+    <div class="footer-note">
+      Secure NGO Accounting System<br>
+      <strong>Ononto Welfare · Howrah</strong>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Check if already logged in
+  window.addEventListener('load', () => {
+    fetch('api.php?action=check_session')
+      .then(r => r.json())
+      .then(d => { if (d.success) window.location.href = 'dashboard.html'; });
+  });
+
+  function togglePw() {
+    const inp = document.getElementById('password');
+    const btn = document.getElementById('eyeBtn');
+    if (inp.type === 'password') { inp.type = 'text'; btn.textContent = '🙈'; }
+    else { inp.type = 'password'; btn.textContent = '👁️'; }
+  }
+
+  function showAlert(msg, type='error') {
+    const box = document.getElementById('alertBox');
+    box.textContent = msg;
+    box.className = `alert ${type} show`;
+    setTimeout(() => box.className = `alert ${type}`, 4000);
+  }
+
+  async function doLogin() {
+    const username = document.getElementById('username').value.trim();
+    const password = document.getElementById('password').value.trim();
+    const remember = document.getElementById('remember').checked;
+    const btn = document.getElementById('loginBtn');
+
+    if (!username || !password) { showAlert('Please enter username and password'); return; }
+
+    btn.classList.add('loading');
+    try {
+      const formData = new FormData();
+      formData.append('username', username);
+      formData.append('password', password);
+      formData.append('remember', remember ? '1' : '0');
+      const res = await fetch('login.php', {
+        method: 'POST',
+        body: formData
+      });
+      const data = await res.json();
+      if (data.success) {
+        showAlert('Login successful! Redirecting...', 'success');
+        setTimeout(() => window.location.href = 'dashboard.html', 800);
+      } else {
+        showAlert(data.message || 'Login failed');
+        btn.classList.remove('loading');
+      }
+    } catch(e) {
+      showAlert('Connection error. Please try again.');
+      btn.classList.remove('loading');
+    }
+  }
+
+  // Enter key
+  document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+</script>
+</body>
+</html>

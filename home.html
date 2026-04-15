@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ononto Welfare — Transparent Accounts</title>
+<meta name="description" content="Ononto Welfare NGO — See how your donations are making a difference in Howrah, West Bengal.">
+<link rel="icon" href="1.ico">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--s:#FF6B2B;--sd:#E8550F;--g:#138808;--go:#F0A500;--n:#0a1628;--n2:#0f1e35;--cr:#FFF9F0;--t:#e2e8f0;--td:rgba(226,232,240,0.5);--br:rgba(255,255,255,0.07);--card:rgba(255,255,255,0.04)}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--n);color:var(--t);min-height:100vh;overflow-x:hidden}
+
+nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,22,40,0.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--br);height:64px;padding:0 5%;display:flex;align-items:center;justify-content:space-between}
+.nlogo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.nlogo img{width:30px;height:30px;object-fit:contain}
+.nlogo span{font-family:'Playfair Display',serif;font-size:17px;color:var(--cr);font-weight:700}
+.nright{display:flex;align-items:center;gap:16px}
+.nright a{color:var(--td);font-size:13.5px;text-decoration:none;transition:color .2s}
+.nright a:hover{color:var(--cr)}
+.nbtn{background:linear-gradient(135deg,var(--s),var(--sd));color:white!important;padding:8px 22px;border-radius:30px;font-weight:600!important;box-shadow:0 4px 16px rgba(255,107,43,.3);transition:all .2s!important}
+.nbtn:hover{transform:translateY(-1px);box-shadow:0 8px 24px rgba(255,107,43,.5)!important}
+
+.hero{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:100px 5% 60px;position:relative;overflow:hidden}
+.hbg{position:absolute;inset:0;background:radial-gradient(ellipse at 20% 40%,rgba(255,107,43,.1) 0%,transparent 55%),radial-gradient(ellipse at 80% 60%,rgba(19,136,8,.07) 0%,transparent 55%);animation:bgP 10s ease-in-out infinite alternate}
+@keyframes bgP{0%{opacity:.7;transform:scale(1)}100%{opacity:1;transform:scale(1.03)}}
+.gbg{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.012) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.012) 1px,transparent 1px);background-size:70px 70px}
+.hi{position:relative;z-index:2;max-width:680px}
+.hbadge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,107,43,.1);border:1px solid rgba(255,107,43,.2);border-radius:30px;padding:7px 18px;font-size:12px;font-weight:600;color:var(--s);letter-spacing:.5px;text-transform:uppercase;margin-bottom:28px;animation:fu .6s ease both}
+.hero h1{font-family:'Playfair Display',serif;font-size:clamp(34px,6vw,62px);font-weight:700;color:var(--cr);line-height:1.1;letter-spacing:-1px;margin-bottom:20px;animation:fu .7s .1s ease both}
+.hero h1 em{font-style:italic;color:var(--s)}
+.hero p{font-size:16px;color:var(--td);max-width:500px;margin:0 auto 36px;line-height:1.7;animation:fu .7s .2s ease both}
+.hbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;animation:fu .7s .3s ease both}
+.bph{background:linear-gradient(135deg,var(--s),var(--sd));color:white;padding:13px 30px;border-radius:40px;font-size:14.5px;font-weight:600;text-decoration:none;box-shadow:0 8px 26px rgba(255,107,43,.38);transition:all .3s}
+.bph:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgba(255,107,43,.5)}
+.bgh{background:rgba(255,255,255,.05);border:1.5px solid rgba(255,255,255,.1);color:var(--t);padding:13px 30px;border-radius:40px;font-size:14.5px;font-weight:600;text-decoration:none;transition:all .3s}
+.bgh:hover{background:rgba(255,255,255,.1)}
+.tri{display:flex;width:56px;height:3px;border-radius:4px;overflow:hidden;margin:26px auto 0}
+.tri span:nth-child(1){flex:1;background:var(--s)}.tri span:nth-child(2){flex:1;background:#fff}.tri span:nth-child(3){flex:1;background:var(--g)}
+@keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+
+.ss{padding:72px 5%}
+.slbl{font-size:11px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--s);margin-bottom:10px}
+.stit{font-family:'Playfair Display',serif;font-size:clamp(24px,4vw,38px);color:var(--cr);font-weight:700;margin-bottom:12px}
+.ssub{font-size:15px;color:var(--td);max-width:500px;line-height:1.7;margin-bottom:44px}
+
+/* scheme card */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:22px}
+.sc{background:var(--card);border:1px solid var(--br);border-radius:18px;overflow:hidden;transition:transform .25s,box-shadow .25s}
+.sc:hover{transform:translateY(-3px);box-shadow:0 16px 40px rgba(0,0,0,.3)}
+.sc-top{padding:24px 24px 0;position:relative}
+.sc-top::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--s),var(--go))}
+.sc.c2 .sc-top::before{background:linear-gradient(90deg,var(--g),#4ade80)}
+.sc.c3 .sc-top::before{background:linear-gradient(90deg,#3b82f6,#60a5fa)}
+.sc.c4 .sc-top::before{background:linear-gradient(90deg,#8b5cf6,#a78bfa)}
+.sc-name{font-size:18px;font-weight:700;color:var(--cr);margin-bottom:7px}
+.sc-desc{font-size:13px;color:var(--td);line-height:1.6;margin-bottom:18px;min-height:36px}
+.sc-amount-row{display:flex;align-items:baseline;gap:8px;margin-bottom:6px}
+.sc-amt{font-size:36px;font-weight:700;color:var(--s);line-height:1}
+.sc-amt-lbl{font-size:12px;color:var(--td);text-transform:uppercase;letter-spacing:.5px}
+.prog-wrap{margin-bottom:16px}
+.prog-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--td);margin-bottom:5px}
+.prog-bar{height:7px;background:rgba(255,255,255,.07);border-radius:10px;overflow:hidden}
+.prog-fill{height:100%;border-radius:10px;transition:width 1s ease}
+.sc-meta{font-size:12px;color:var(--td);padding-bottom:18px}
+
+/* donors table inside card */
+.donors-section{border-top:1px solid var(--br);background:rgba(0,0,0,.2)}
+.donors-head{padding:12px 24px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.donors-head span{font-size:12px;font-weight:600;color:var(--td);text-transform:uppercase;letter-spacing:.6px}
+.donors-head .toggle{font-size:12px;color:var(--s);transition:transform .25s}
+.donors-body{display:none;max-height:260px;overflow-y:auto}
+.donors-body.open{display:block}
+.donor-row{display:flex;align-items:center;justify-content:space-between;padding:10px 24px;border-bottom:1px solid rgba(255,255,255,.04);gap:10px}
+.donor-row:last-child{border-bottom:none}
+.dr-name{font-size:13.5px;font-weight:600;color:var(--cr);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dr-amt{font-size:14px;font-weight:700;color:#4ade80;flex-shrink:0}
+.dr-date{font-size:11px;color:var(--td);flex-shrink:0}
+.dr-mode{font-size:11px;color:var(--td);flex-shrink:0;background:rgba(255,255,255,.06);padding:2px 7px;border-radius:20px}
+.no-donors{padding:20px 24px;text-align:center;color:var(--td);font-size:13px}
+
+/* no schemes */
+.nosc{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--td)}
+.nosc .ico{font-size:44px;margin-bottom:14px}
+
+/* skeleton */
+.skel{background:linear-gradient(90deg,rgba(255,255,255,.05) 25%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.05) 75%);background-size:200% 100%;animation:shim 1.4s infinite;border-radius:8px}
+@keyframes shim{0%{background-position:200% 0}100%{background-position:-200% 0}}
+
+/* footer */
+footer{background:var(--n2);border-top:1px solid var(--br);padding:44px 5% 24px}
+.ft{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-bottom:34px}
+.fbl{display:flex;align-items:center;gap:10px;text-decoration:none;margin-bottom:14px}
+.fbl img{width:28px;height:28px}
+.fbl span{font-family:'Playfair Display',serif;font-size:16px;color:var(--cr);font-weight:700}
+.fdesc{font-size:13px;color:var(--td);line-height:1.7;max-width:260px}
+.ftt{display:flex;width:44px;height:3px;border-radius:4px;overflow:hidden;margin-top:14px}
+.ftt span:nth-child(1){flex:1;background:var(--s)}.ftt span:nth-child(2){flex:1;background:#fff}.ftt span:nth-child(3){flex:1;background:var(--g)}
+.fc h4{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--td);margin-bottom:14px}
+.fc a{display:block;font-size:13.5px;color:rgba(226,232,240,.45);text-decoration:none;margin-bottom:9px;transition:color .2s}
+.fc a:hover{color:var(--s)}
+.fbot{border-top:1px solid var(--br);padding-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.fbot p{font-size:12px;color:rgba(226,232,240,.25)}
+.fbot a{color:rgba(255,107,43,.45);text-decoration:none;transition:color .2s}
+.fbot a:hover{color:var(--s)}
+
+/* legal modal */
+.mo{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);z-index:500;align-items:center;justify-content:center;padding:20px}
+.mo.open{display:flex}
+.mb{background:var(--n2);border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:34px;width:100%;max-width:580px;max-height:88vh;overflow-y:auto;position:relative;animation:mUp .3s cubic-bezier(.16,1,.3,1) both;box-shadow:0 32px 64px rgba(0,0,0,.6)}
+@keyframes mUp{from{opacity:0;transform:translateY(28px)scale(.97)}to{opacity:1;transform:none}}
+.mclose{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.07);border:none;color:var(--t);width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:14px}
+.mc h2{font-family:'Playfair Display',serif;font-size:22px;color:var(--cr);margin-bottom:18px}
+.mc h4{color:var(--cr);font-size:14px;margin:16px 0 7px}
+.mc p{color:var(--td);font-size:13.5px;line-height:1.8;margin-bottom:8px}
+.mc a{color:var(--s)}
+
+@media(max-width:700px){
+  .ft{grid-template-columns:1fr;gap:24px}
+  .hbtns{flex-direction:column;align-items:center}
+  .nright a:not(.nbtn){display:none}
+  .sgrid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <a class="nlogo" href="home.html">
+    <img src="1.ico" alt="Ononto">
+    <span>Ononto Welfare</span>
+  </a>
+  <div class="nright">
+    <a href="#schemes">Our Schemes</a>
+    <a href="https://ononto.netlify.app" target="_blank">Website</a>
+    <a href="login.html" class="nbtn">Member Login</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="hbg"></div>
+  <div class="gbg"></div>
+  <div class="hi">
+    <div class="hbadge">🕊️ Ononto Welfare Society · Howrah, W.B.</div>
+    <h1>Donations That<br><em>Make a Difference</em></h1>
+    <p>We believe in complete transparency. See exactly how much has been donated to each of our active schemes — and who contributed.</p>
+    <div class="hbtns">
+      <a href="#schemes" class="bph">See Our Schemes ↓</a>
+      <a href="https://ononto.netlify.app" target="_blank" class="bgh">Visit Website ↗</a>
+    </div>
+    <div class="tri"><span></span><span></span><span></span></div>
+  </div>
+</section>
+
+<section class="ss" id="schemes">
+  <div class="slbl">🌱 Where Your Money Goes</div>
+  <div class="stit">Active Schemes</div>
+  <div class="ssub">All figures are live. Click "View Donors" under any scheme to see who contributed.</div>
+  <div class="sgrid" id="schemesGrid">
+    <div class="sc"><div class="sc-top"><div class="skel" style="height:20px;width:55%;margin-bottom:10px"></div><div class="skel" style="height:13px;width:80%;margin-bottom:6px"></div><div class="skel" style="height:13px;width:60%;margin-bottom:20px"></div><div class="skel" style="height:38px;width:45%"></div></div></div>
+    <div class="sc"><div class="sc-top"><div class="skel" style="height:20px;width:60%;margin-bottom:10px"></div><div class="skel" style="height:13px;width:75%;margin-bottom:6px"></div><div class="skel" style="height:13px;width:50%;margin-bottom:20px"></div><div class="skel" style="height:38px;width:40%"></div></div></div>
+  </div>
+</section>
+
+<footer>
+  <div class="ft">
+    <div>
+      <a class="fbl" href="home.html"><img src="1.ico" alt="Ononto"><span>Ononto Welfare</span></a>
+      <p class="fdesc">A grassroots NGO working for education, health, food relief, and community upliftment in Howrah, West Bengal.</p>
+      <div class="ftt"><span></span><span></span><span></span></div>
+    </div>
+    <div class="fc">
+      <h4>Links</h4>
+      <a href="home.html">Home</a>
+      <a href="#schemes">Our Schemes</a>
+      <a href="https://ononto.netlify.app" target="_blank">Main Website ↗</a>
+      <a href="login.html">Member Login</a>
+    </div>
+    <div class="fc">
+      <h4>Legal</h4>
+      <a href="#" onclick="openL('terms');return false">Terms & Conditions</a>
+      <a href="#" onclick="openL('privacy');return false">Privacy Policy</a>
+      <a href="#" onclick="openL('disclaimer');return false">Disclaimer</a>
+    </div>
+  </div>
+  <div class="fbot">
+    <p>© 2025 Ononto Welfare Society, Howrah, West Bengal. All rights reserved.</p>
+    <p><a href="https://ononto.netlify.app" target="_blank">ononto.netlify.app</a> &nbsp;·&nbsp; <a href="login.html">Member Login</a></p>
+  </div>
+</footer>
+
+<div class="mo" id="legalModal">
+  <div class="mb">
+    <button class="mclose" onclick="closeL()">✕</button>
+    <div class="mc" id="legalContent"></div>
+  </div>
+</div>
+
+<script>
+function fmt(n){return '₹'+(parseFloat(n)||0).toLocaleString('en-IN',{minimumFractionDigits:0,maximumFractionDigits:0})}
+function fmtDate(d){if(!d)return'—';return new Date(d+'T00:00:00').toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'})}
+
+const colors=['','c2','c3','c4'];
+
+async function loadSchemes(){
+  try{
+    const d=await fetch('public_api.php?action=get_public_schemes').then(r=>r.json());
+    const grid=document.getElementById('schemesGrid');
+
+    if(!d.success||!d.schemes||!d.schemes.length){
+      grid.innerHTML=`<div class="nosc"><div class="ico">🌱</div><p>No schemes are currently open for public viewing.<br>Please check back soon.</p></div>`;
+      return;
+    }
+
+    grid.innerHTML=d.schemes.map((s,i)=>{
+      const pct=s.budget>0?Math.min(100,Math.round((s.donated/s.budget)*100)):0;
+      const fc=pct>90?'#ef4444':pct>60?'#f59e0b':'var(--s)';
+      const donors=s.donors||[];
+
+      // Donor rows
+      const donorRows=donors.length
+        ? donors.map(r=>`
+          <div class="donor-row">
+            <div class="dr-name">🙏 ${r.donor_name}</div>
+            <div class="dr-amt">${fmt(r.amount)}</div>
+            <div class="dr-date">${fmtDate(r.date)}</div>
+            <div class="dr-mode">${r.payment_mode.replace('_',' ')}</div>
+          </div>`).join('')
+        : `<div class="no-donors">No donations recorded yet. Be the first! 🌟</div>`;
+
+      return `
+      <div class="sc ${colors[i%4]}">
+        <div class="sc-top">
+          <div class="sc-name">${s.name}</div>
+          <div class="sc-desc">${s.description||'Supporting our community with dedicated resources.'}</div>
+          <div class="sc-amount-row">
+            <div class="sc-amt">${fmt(s.donated)}</div>
+            <div class="sc-amt-lbl">Donations Received</div>
+          </div>
+          ${s.budget>0?`
+          <div class="prog-wrap">
+            <div class="prog-labels">
+              <span>🎯 ${pct}% of fundraising goal</span>
+              <span>Goal: ${fmt(s.budget)}</span>
+            </div>
+            <div class="prog-bar"><div class="prog-fill" style="width:${pct}%;background:${fc}"></div></div>
+          </div>`:''}
+          <div class="sc-meta">
+            ${donors.length} donor${donors.length!==1?'s':''}
+            ${s.end_date?` &nbsp;·&nbsp; 📅 Target: ${new Date(s.end_date+'T00:00:00').toLocaleDateString('en-IN',{month:'short',year:'numeric'})}`:''}
+          </div>
+        </div>
+        <div class="donors-section">
+          <div class="donors-head" onclick="toggleDonors(this)">
+            <span>💰 ${donors.length} Donor${donors.length!==1?'s':''} — View All</span>
+            <span class="toggle">▼</span>
+          </div>
+          <div class="donors-body">
+            ${donorRows}
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+
+  }catch(e){
+    document.getElementById('schemesGrid').innerHTML=`<div class="nosc"><div class="ico">⚠️</div><p>Could not load data. Please try again later.</p></div>`;
+  }
+}
+
+function toggleDonors(el){
+  const body=el.nextElementSibling;
+  const arrow=el.querySelector('.toggle');
+  const open=body.classList.toggle('open');
+  arrow.style.transform=open?'rotate(180deg)':'rotate(0deg)';
+}
+
+const legal={
+  terms:`<h2>Terms & Conditions</h2>
+    <p>Last updated: 2025. By accessing this website or donating to Ononto Welfare Society, you agree to these terms.</p>
+    <h4>1. About This Website</h4>
+    <p>This portal shows selected financial information for transparency. The member portal is restricted to authorised members only. Public visitors see only donation amounts and donors for schemes the admin has made public.</p>
+    <h4>2. Financial Data</h4>
+    <p>All figures are based on records entered by authorised members. Data is for informational purposes and may be subject to audit.</p>
+    <h4>3. Donations</h4>
+    <p>All donations are voluntary. Ononto Welfare commits to using donations for the stated scheme purpose and to transparent reporting.</p>
+    <h4>4. Member Access</h4>
+    <p>Member accounts are issued by the admin only. Sharing login credentials is strictly prohibited.</p>
+    <h4>5. Contact</h4>
+    <p>For queries visit <a href="https://ononto.netlify.app" target="_blank">ononto.netlify.app</a></p>`,
+  privacy:`<h2>Privacy Policy</h2>
+    <p>Ononto Welfare Society respects your privacy.</p>
+    <h4>Public Visitors</h4>
+    <p>No personal data is collected from public visitors. We do not use tracking cookies or analytics scripts.</p>
+    <h4>Donor Names</h4>
+    <p>Donor names are displayed publicly on this page as part of our transparency commitment. If a donor wishes their name to be hidden, they may contact us via the main website.</p>
+    <h4>Members</h4>
+    <p>Only username and bcrypt-hashed password are stored. We never store plaintext passwords.</p>
+    <h4>Third Parties</h4>
+    <p>Only Google Fonts is loaded externally. No ads, trackers, or analytics are used.</p>`,
+  disclaimer:`<h2>Disclaimer</h2>
+    <p>Financial information is provided in good faith for transparency only.</p>
+    <h4>Accuracy</h4>
+    <p>Figures shown may not reflect real-time bank balances. All data is based on member entries and may be subject to periodic audit.</p>
+    <h4>Not Financial Advice</h4>
+    <p>Nothing on this website constitutes financial advice. Donation decisions are voluntary and at the donor's own discretion.</p>
+    <h4>External Links</h4>
+    <p>Links to <a href="https://ononto.netlify.app" target="_blank">ononto.netlify.app</a> are for convenience only.</p>`
+};
+
+function openL(t){document.getElementById('legalContent').innerHTML=legal[t]||'';document.getElementById('legalModal').classList.add('open')}
+function closeL(){document.getElementById('legalModal').classList.remove('open')}
+document.getElementById('legalModal').addEventListener('click',function(e){if(e.target===this)closeL()});
+
+window.addEventListener('load',loadSchemes);
+</script>
+</body>
+</html>

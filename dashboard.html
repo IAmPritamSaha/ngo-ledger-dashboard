@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NGO Accounts — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --saffron: #FF6B2B;
+  --saffron-deep: #E8550F;
+  --saffron-soft: rgba(255,107,43,0.12);
+  --green: #138808;
+  --green-soft: rgba(19,136,8,0.12);
+  --navy: #0a1628;
+  --navy2: #0f1e35;
+  --navy3: #162540;
+  --cream: #FFF9F0;
+  --gold: #F0A500;
+  --gold-soft: rgba(240,165,0,0.12);
+  --white: #ffffff;
+  --gray: #64748b;
+  --gray2: #94a3b8;
+  --border: rgba(255,255,255,0.07);
+  --card-bg: rgba(255,255,255,0.04);
+  --card-border: rgba(255,255,255,0.07);
+  --text: #e2e8f0;
+  --text-dim: rgba(226,232,240,0.5);
+  --danger: #ef4444;
+  --radius: 14px;
+  --sidebar-w: 260px;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--navy);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ── SIDEBAR ─────────────────────────────── */
+.sidebar {
+  position: fixed; left:0; top:0; bottom:0;
+  width: var(--sidebar-w);
+  background: rgba(15,30,53,0.97);
+  backdrop-filter: blur(20px);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  z-index: 100;
+  transition: transform 0.3s cubic-bezier(0.16,1,0.3,1);
+}
+
+.sidebar-head {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--border);
+}
+.sidebar-logo { display: flex; align-items: center; gap: 12px; }
+.sidebar-logo .icon {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--saffron), var(--gold));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  box-shadow: 0 6px 20px rgba(255,107,43,0.3);
+  flex-shrink: 0;
+}
+.sidebar-logo h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--cream);
+  line-height: 1.3;
+}
+.sidebar-logo p { font-size: 10px; color: var(--text-dim); letter-spacing: 0.5px; }
+
+.nav-section {
+  padding: 12px 14px 6px;
+  font-size: 10px; font-weight: 600;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  margin: 2px 8px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-dim);
+  font-size: 14px; font-weight: 500;
+  text-decoration: none;
+  user-select: none;
+}
+.nav-item:hover { background: rgba(255,255,255,0.06); color: var(--text); }
+.nav-item.active { background: var(--saffron-soft); color: var(--saffron); }
+.nav-item .nav-icon { font-size: 18px; width: 20px; text-align: center; flex-shrink: 0; }
+.nav-item .badge {
+  margin-left: auto;
+  background: var(--saffron);
+  color: white;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 20px;
+}
+
+.sidebar-bottom {
+  margin-top: auto;
+  padding: 16px 8px;
+  border-top: 1px solid var(--border);
+}
+
+/* ── MAIN CONTENT ───────────────────────── */
+.main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+}
+
+/* ── HEADER ─────────────────────────────── */
+.header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(10,22,40,0.92);
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 32px;
+  height: 70px;
+  display: flex; align-items: center; gap: 20px;
+}
+.header-balance {
+  display: flex; align-items: center; gap: 16px;
+  flex: 1;
+}
+.balance-pill {
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 6px 18px;
+  font-size: 13px;
+  display: flex; align-items: center; gap: 8px;
+}
+.balance-pill .label { color: var(--text-dim); }
+.balance-pill .val { font-weight: 700; font-size: 15px; }
+.balance-pill.pos .val { color: #4ade80; }
+.balance-pill.neg .val { color: var(--danger); }
+.balance-pill.don .val { color: var(--saffron); }
+.balance-pill.exp .val { color: #60a5fa; }
+
+.header-right { display: flex; align-items: center; gap: 14px; }
+.user-chip {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 40px;
+  padding: 6px 16px 6px 6px;
+  cursor: pointer;
+}
+.user-chip .avatar {
+  width: 30px; height: 30px;
+  background: linear-gradient(135deg, var(--saffron), var(--gold));
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; font-weight: 700; color: white;
+}
+.user-chip .name { font-size: 13px; font-weight: 500; }
+.user-chip .role { font-size: 10px; color: var(--text-dim); }
+
+.btn-icon {
+  width: 38px; height: 38px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s;
+  color: var(--text-dim);
+}
+.btn-icon:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+/* ── CONTENT AREA ───────────────────────── */
+.content {
+  flex: 1;
+  padding: 28px 32px;
+  max-width: 1400px;
+  width: 100%;
+}
+
+.page { display: none; }
+.page.active { display: block; animation: fadeUp 0.4s ease both; }
+@keyframes fadeUp { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:none; } }
+
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 24px;
+}
+.page-title { font-family: 'Playfair Display', serif; font-size: 26px; font-weight: 700; color: var(--cream); }
+.page-sub { font-size: 13px; color: var(--text-dim); margin-top: 3px; }
+
+/* ── CARDS ──────────────────────────────── */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.stat-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 22px;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+.stat-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.stat-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 2px;
+}
+.stat-card.saffron::before { background: linear-gradient(90deg, var(--saffron), var(--gold)); }
+.stat-card.green::before  { background: linear-gradient(90deg, var(--green), #4ade80); }
+.stat-card.blue::before   { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.stat-card.purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.stat-card .icon { font-size: 28px; margin-bottom: 12px; }
+.stat-card .label { font-size: 11px; color: var(--text-dim); letter-spacing: 0.6px; text-transform: uppercase; font-weight: 600; }
+.stat-card .value { font-size: 28px; font-weight: 700; color: var(--cream); margin: 4px 0 2px; }
+.stat-card.saffron .value { color: var(--saffron); }
+.stat-card.green .value   { color: #4ade80; }
+.stat-card.blue .value    { color: #60a5fa; }
+.stat-card.purple .value  { color: #a78bfa; }
+.stat-card .delta { font-size: 12px; color: var(--text-dim); }
+
+/* ── CHARTS ROW ─────────────────────────── */
+.charts-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+.chart-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.chart-card h3 { font-size: 15px; font-weight: 600; color: var(--cream); margin-bottom: 18px; }
+
+/* ── TABLE SECTION ──────────────────────── */
+.section-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  margin-bottom: 20px;
+  overflow: hidden;
+}
+.section-head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.section-head h3 { font-size: 15px; font-weight: 600; color: var(--cream); }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th {
+  padding: 10px 18px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+td {
+  padding: 12px 18px;
+  font-size: 13.5px;
+  color: var(--text);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  vertical-align: middle;
+}
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(255,255,255,0.025); }
+
+/* ── FILTERS BAR ────────────────────────── */
+.filters-bar {
+  display: flex; align-items: center; gap: 10px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.inp, .sel {
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 9px;
+  padding: 8px 13px;
+  color: var(--text);
+  font-size: 13px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.inp:focus, .sel:focus { border-color: var(--saffron); }
+.inp::placeholder { color: var(--text-dim); }
+.sel option { background: var(--navy2); }
+
+/* ── BUTTONS ────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13.5px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  border: none;
+  transition: all 0.2s;
+  text-decoration: none;
+}
+.btn-primary { background: linear-gradient(135deg, var(--saffron), var(--saffron-deep)); color: white; box-shadow: 0 4px 16px rgba(255,107,43,0.3); }
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 24px rgba(255,107,43,0.45); }
+.btn-success { background: linear-gradient(135deg, var(--green), #1aaa0a); color: white; box-shadow: 0 4px 16px rgba(19,136,8,0.3); }
+.btn-success:hover { transform: translateY(-1px); }
+.btn-ghost  { background: rgba(255,255,255,0.07); border: 1px solid var(--border); color: var(--text-dim); }
+.btn-ghost:hover  { background: rgba(255,255,255,0.11); color: var(--text); }
+.btn-danger { background: rgba(239,68,68,0.15); border: 1px solid rgba(239,68,68,0.3); color: #fca5a5; }
+.btn-danger:hover { background: rgba(239,68,68,0.25); }
+.btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 7px; }
+
+/* ── BADGE ──────────────────────────────── */
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.3px;
+}
+.tag-saffron { background: var(--saffron-soft); color: var(--saffron); }
+.tag-green   { background: var(--green-soft);   color: #4ade80; }
+.tag-blue    { background: rgba(59,130,246,0.12); color: #60a5fa; }
+.tag-purple  { background: rgba(139,92,246,0.12); color: #a78bfa; }
+.tag-yellow  { background: rgba(240,165,0,0.12);  color: var(--gold); }
+.tag-red     { background: rgba(239,68,68,0.12);  color: #fca5a5; }
+.tag-gray    { background: rgba(148,163,184,0.12); color: var(--gray2); }
+
+/* ── MODAL ──────────────────────────────── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  z-index: 200;
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.modal-overlay.open { display: flex; animation: fadeIn 0.2s; }
+@keyframes fadeIn { from{opacity:0}to{opacity:1} }
+
+.modal {
+  background: var(--navy2);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 20px;
+  padding: 32px;
+  width: 100%; max-width: 520px;
+  max-height: 90vh;
+  overflow-y: auto;
+  animation: modalUp 0.3s cubic-bezier(0.16,1,0.3,1) both;
+  box-shadow: 0 32px 64px rgba(0,0,0,0.6);
+}
+@keyframes modalUp { from{opacity:0;transform:translateY(30px)scale(0.97)}to{opacity:1;transform:none} }
+
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 21px; font-weight: 700;
+  color: var(--cream);
+  margin-bottom: 24px;
+  display: flex; align-items: center; gap: 10px;
+}
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 12px; font-weight: 600; letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 7px; }
+.form-group .inp, .form-group .sel, .form-group textarea {
+  width: 100%;
+  background: rgba(255,255,255,0.06);
+  border: 1.5px solid rgba(255,255,255,0.09);
+  border-radius: 10px;
+  padding: 10px 13px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  transition: border-color 0.2s;
+  outline: none;
+}
+.form-group .inp:focus, .form-group .sel:focus, .form-group textarea:focus { border-color: var(--saffron); }
+.form-group textarea { resize: vertical; min-height: 72px; }
+.modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+/* ── TOAST ──────────────────────────────── */
+.toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--navy2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 18px;
+  font-size: 13.5px;
+  min-width: 280px;
+  animation: slideInR 0.3s ease both;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+  display: flex; align-items: center; gap: 10px;
+}
+@keyframes slideInR { from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none} }
+.toast.success { border-left: 3px solid #4ade80; }
+.toast.error   { border-left: 3px solid var(--danger); }
+.toast.info    { border-left: 3px solid #60a5fa; }
+
+/* ── PAGINATION ─────────────────────────── */
+.pagination { display: flex; align-items: center; gap: 6px; padding: 14px 18px; }
+.page-btn {
+  width: 32px; height: 32px;
+  display: flex; align-items: center; justify-content: center;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: rgba(255,255,255,0.04);
+  color: var(--text-dim);
+  cursor: pointer; font-size: 13px; font-weight: 500;
+  transition: all 0.2s;
+}
+.page-btn:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+.page-btn.active { background: var(--saffron); border-color: var(--saffron); color: white; }
+
+/* ── SCHEMES GRID ───────────────────────── */
+.schemes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+.scheme-card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 20px;
+  transition: all 0.2s;
+  position: relative; overflow: hidden;
+}
+.scheme-card:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.3); }
+.scheme-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: linear-gradient(90deg, var(--saffron), var(--gold));
+}
+.scheme-card.green::before { background: linear-gradient(90deg, var(--green), #4ade80); }
+.scheme-card.blue::before  { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+.scheme-card.purple::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+.scheme-name { font-size: 16px; font-weight: 700; color: var(--cream); margin-bottom: 6px; }
+.scheme-desc { font-size: 12.5px; color: var(--text-dim); margin-bottom: 14px; line-height: 1.5; }
+.scheme-progress { margin-bottom: 10px; }
+.progress-bar {
+  height: 5px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 10px; overflow: hidden; margin-top: 6px;
+}
+.progress-fill { height: 100%; border-radius: 10px; background: var(--saffron); transition: width 0.6s ease; }
+.scheme-nums { display: flex; gap: 14px; margin-top: 14px; }
+.scheme-num .label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 0.5px; }
+.scheme-num .val { font-size: 16px; font-weight: 700; color: var(--cream); }
+
+/* ── USER TABLE ─────────────────────────── */
+.role-badge { padding: 3px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.role-admin { background: var(--saffron-soft); color: var(--saffron); }
+.role-accountant { background: var(--blue-soft, rgba(59,130,246,0.12)); color: #60a5fa; }
+.role-viewer { background: rgba(148,163,184,0.12); color: var(--gray2); }
+
+/* ── RESPONSIVE ─────────────────────────── */
+.mob-toggle { display: none; }
+
+@media (max-width: 1024px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-row { grid-template-columns: 1fr; }
+}
+@media (max-width: 768px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-left: 0; }
+  .content { padding: 20px 16px; }
+  .header { padding: 0 16px; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .mob-toggle { display: flex; }
+  .balance-pill { display: none; }
+  .balance-pill.pos { display: flex; }
+}
+@media (max-width: 480px) {
+  .stats-grid { grid-template-columns: 1fr; }
+  .form-row { grid-template-columns: 1fr; }
+}
+
+/* Empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 20px;
+  color: var(--text-dim);
+}
+.empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* Loading */
+.loading-row td { text-align: center; padding: 32px; color: var(--text-dim); }
+</style><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/x-icon" href="1.ico">
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY (mobile) -->
+<div id="sidebarOverlay" onclick="closeSidebar()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.6);z-index:99;backdrop-filter:blur(2px);"></div>
+<style>
+#sidebarOverlay.open { display:block !important; animation:fadeIn 0.2s; }
+</style>
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-head">
+    <div class="sidebar-logo">
+     <div class="icon"><img src="1.ico" style="width:32px;height:32px;object-fit:contain;"></div>
+      <div>
+        <h2>Ononto Welfare</h2>
+        <p>NGO ACCOUNTS</p>
+      </div>
+    </div>
+  </div>
+
+  <nav style="flex:1; overflow-y:auto; padding-bottom:10px;">
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" data-page="donations" onclick="showPage('donations')">
+      <span class="nav-icon">💰</span> Donations
+    </div>
+    <div class="nav-item" data-page="expenses" onclick="showPage('expenses')">
+      <span class="nav-icon">📤</span> Expenses
+    </div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" data-page="schemes" onclick="showPage('schemes')">
+      <span class="nav-icon">📋</span> Schemes & Projects
+    </div>
+    <div class="nav-item" data-page="reports" onclick="showPage('reports')">
+      <span class="nav-icon">📈</span> Reports
+    </div>
+    <div class="nav-section admin-only">Admin</div>
+    <div class="nav-item admin-only" data-page="users" onclick="showPage('users')">
+      <span class="nav-icon">👥</span> User Management
+    </div>
+    <div class="nav-item admin-only" data-page="activity" onclick="showPage('activity')">
+      <span class="nav-icon">🕵️</span> Activity Log
+    </div>
+    <!--<div class="nav-section">Legal</div>
+    <div class="nav-item" onclick="window.open('privacy.html','_blank')">
+      <span class="nav-icon">🔒</span> Privacy Policy
+    </div>
+    <div class="nav-item" onclick="window.open('terms.html','_blank')">
+      <span class="nav-icon">📜</span> Terms & Conditions
+    </div>
+    <div class="nav-item" onclick="window.open('about.html','_blank')">
+      <span class="nav-icon">ℹ️</span> About Us-->
+  </nav>
+
+  <div class="sidebar-bottom">
+    <div class="nav-item" onclick="doLogout()">
+      <span class="nav-icon">🚪</span> Logout
+    </div>
+  </div>
+</aside>
+
+<!-- HEADER -->
+<div class="main">
+<header class="header">
+  <button class="btn-icon mob-toggle" onclick="toggleSidebar()">☰</button>
+  <div class="header-balance">
+    <div class="balance-pill don" id="hdrDon">
+      <span class="label">💰 Donations</span>
+      <span class="val" id="hdrDonVal">₹0</span>
+    </div>
+    <div class="balance-pill" style="color:var(--text-dim)">−</div>
+    <div class="balance-pill exp">
+      <span class="label">📤 Expenses</span>
+      <span class="val" id="hdrExpVal">₹0</span>
+    </div>
+    <div class="balance-pill" style="color:var(--text-dim)">=</div>
+    <div class="balance-pill pos" id="hdrBal">
+      <span class="label">💼 Balance</span>
+      <span class="val" id="hdrBalVal">₹7,120</span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button class="btn-icon" onclick="refreshData()" title="Refresh">🔄</button>
+    <div class="user-chip" onclick="showPage('users')" id="userChip">
+      <div class="avatar" id="userAvatar">P</div>
+      <div>
+        <div class="name" id="userName">Loading...</div>
+        <div class="role" id="userRole">...</div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ── DASHBOARD PAGE ── -->
+  <div class="page active" id="page-dashboard">
+    <div class="page-header">
+      <div>
+        <div class="page-title">Dashboard Overview</div>
+        <div class="page-sub" id="todayDate"></div>
+      </div>
+      <button class="btn btn-primary" onclick="showAddDonation()">+ Add Donation</button>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card saffron">
+        <div class="icon">💰</div>
+        <div class="label">Total Donations</div>
+        <div class="value" id="statTotalDon">₹0</div>
+        <div class="delta" id="statMonthDon">This month: ₹0</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="icon">📤</div>
+        <div class="label">Total Expenses</div>
+        <div class="value" id="statTotalExp">₹0</div>
+        <div class="delta" id="statMonthExp">This month: ₹0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="icon">💼</div>
+        <div class="label">Current Balance</div>
+        <div class="value" id="statBalance">₹0</div>
+        <div class="delta">Total donations − expenses</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="icon">🤝</div>
+        <div class="label">Total Donors</div>
+        <div class="value" id="statDonors">0</div>
+        <div class="delta" id="statExpCount">0 expense records</div>
+      </div>
+    </div>
+
+    <div class="charts-row">
+      <div class="chart-card">
+        <h3>Monthly Financial Trend</h3>
+        <canvas id="trendChart" height="90"></canvas>
+      </div>
+      <div class="chart-card">
+        <h3>Expenses by Category</h3>
+        <canvas id="catChart" height="200"></canvas>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <div class="section-head">
+        <h3>Recent Transactions</h3>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-ghost btn-sm" onclick="showPage('donations')">All Donations</button>
+          <button class="btn btn-ghost btn-sm" onclick="showPage('expenses')">All Expenses</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Type</th><th>Name / Reason</th><th>Amount</th><th>Date</th><th>Note</th>
+          </tr></thead>
+          <tbody id="recentTbody">
+            <tr class="loading-row"><td colspan="5">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── DONATIONS PAGE ── -->
+  <div class="page" id="page-donations">
+    <div class="page-header">
+      <div>
+        <div class="page-title">💰 Donations</div>
+        <div class="page-sub">All incoming donations and contributions</div>
+      </div>
+      <button class="btn btn-primary" onclick="showAddDonation()">+ Add Donation</button>
+    </div>
+
+    <div class="section-card">
+      <div class="filters-bar">
+        <input class="inp" type="text" id="donSearch" placeholder="🔍 Search donor, purpose..." style="min-width:200px" oninput="loadDonations()">
+        <input class="inp" type="date" id="donFrom" onchange="loadDonations()" title="From">
+        <input class="inp" type="date" id="donTo"   onchange="loadDonations()" title="To">
+        <button class="btn btn-ghost btn-sm" onclick="clearDonFilters()">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Donor</th><th>Amount</th><th>Mode</th><th>Purpose</th><th>Scheme</th><th>Date</th><th>Added By</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="donTbody">
+            <tr class="loading-row"><td colspan="9">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="donPagination"></div>
+    </div>
+  </div>
+
+  <!-- ── EXPENSES PAGE ── -->
+  <div class="page" id="page-expenses">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📤 Expenses</div>
+        <div class="page-sub">All expenditures with date, reason and category</div>
+      </div>
+      <button class="btn btn-success" onclick="showAddExpense()">+ Add Expense</button>
+    </div>
+
+    <div class="section-card">
+      <div class="filters-bar">
+        <input class="inp" type="text" id="expSearch" placeholder="🔍 Search reason, scheme..." style="min-width:200px" oninput="loadExpenses()">
+        <select class="sel" id="expCat" onchange="loadExpenses()">
+          <option value="">All Categories</option>
+          <option value="administration">Administration</option>
+          <option value="education">Education</option>
+          <option value="health">Health</option>
+          <option value="food_relief">Food Relief</option>
+          <option value="infrastructure">Infrastructure</option>
+          <option value="events">Events</option>
+          <option value="salary">Salary</option>
+          <option value="utilities">Utilities</option>
+          <option value="transport">Transport</option>
+          <option value="other">Other</option>
+        </select>
+        <input class="inp" type="date" id="expFrom" onchange="loadExpenses()">
+        <input class="inp" type="date" id="expTo"   onchange="loadExpenses()">
+        <button class="btn btn-ghost btn-sm" onclick="clearExpFilters()">Clear</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Reason</th><th>Category</th><th>Amount</th><th>Date</th><th>Scheme</th><th>Approved By</th><th>Added By</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="expTbody">
+            <tr class="loading-row"><td colspan="9">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="pagination" id="expPagination"></div>
+    </div>
+  </div>
+
+  <!-- ── SCHEMES PAGE ── -->
+  <div class="page" id="page-schemes">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📋 Schemes & Projects</div>
+        <div class="page-sub">Track funds by project or initiative</div>
+      </div>
+      <button class="btn btn-primary admin-only" onclick="showAddScheme()">+ New Scheme</button>
+    </div>
+    <div class="schemes-grid" id="schemesGrid">
+      <div style="color:var(--text-dim);padding:32px">Loading schemes...</div>
+    </div>
+  </div>
+
+  <!-- ── REPORTS PAGE ── -->
+  <div class="page" id="page-reports">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📈 Reports</div>
+        <div class="page-sub">Financial summaries and analysis</div>
+      </div>
+    </div>
+    <div class="section-card" style="padding:20px;margin-bottom:16px">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+        <label style="color:var(--text-dim);font-size:13px">From:</label>
+        <input class="inp" type="date" id="rptFrom" style="width:150px">
+        <label style="color:var(--text-dim);font-size:13px">To:</label>
+        <input class="inp" type="date" id="rptTo" style="width:150px">
+        <select class="sel" id="rptType">
+          <option value="monthly">Monthly</option>
+          <option value="yearly">Yearly</option>
+        </select>
+        <button class="btn btn-primary" onclick="loadReport()">Generate Report</button>
+      </div>
+    </div>
+
+    <div class="stats-grid" style="grid-template-columns:repeat(3,1fr)">
+      <div class="stat-card saffron">
+        <div class="icon">💰</div>
+        <div class="label">Period Donations</div>
+        <div class="value" id="rptDon">₹0</div>
+      </div>
+      <div class="stat-card blue">
+        <div class="icon">📤</div>
+        <div class="label">Period Expenses</div>
+        <div class="value" id="rptExp">₹0</div>
+      </div>
+      <div class="stat-card green">
+        <div class="icon">💼</div>
+        <div class="label">Net Balance</div>
+        <div class="value" id="rptNet">₹0</div>
+      </div>
+    </div>
+
+    <div class="charts-row" style="grid-template-columns:1fr">
+      <div class="chart-card">
+        <h3 id="rptChartTitle">Monthly Breakdown</h3>
+        <canvas id="reportChart" height="80"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── USERS PAGE ── -->
+  <div class="page" id="page-users">
+    <div class="page-header">
+      <div>
+        <div class="page-title">👥 User Management</div>
+        <div class="page-sub">Manage who can access this system</div>
+      </div>
+      <button class="btn btn-primary" onclick="showAddUser()">+ Add User</button>
+    </div>
+    <div class="section-card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>#</th><th>Username</th><th>Full Name</th><th>Role</th><th>Status</th><th>Created</th><th>Actions</th>
+          </tr></thead>
+          <tbody id="userTbody">
+            <tr class="loading-row"><td colspan="7">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── ACTIVITY PAGE ── -->
+  <div class="page" id="page-activity">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🕵️ Activity Log</div>
+        <div class="page-sub">All system actions and events</div>
+      </div>
+    </div>
+    <div class="section-card">
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Time</th><th>User</th><th>Action</th><th>Details</th><th>IP</th>
+          </tr></thead>
+          <tbody id="actTbody">
+            <tr class="loading-row"><td colspan="5">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<!-- ── MODALS ── -->
+
+<!-- Add/Edit Donation Modal -->
+<div class="modal-overlay" id="donModal">
+  <div class="modal">
+    <div class="modal-title" id="donModalTitle">💰 Add Donation</div>
+    <input type="hidden" id="donEditId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Donor Name *</label>
+        <input class="inp" type="text" id="donDonor" placeholder="Full name">
+      </div>
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input class="inp" type="number" id="donAmount" placeholder="0.00" min="1" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Payment Mode</label>
+        <select class="sel" id="donMode">
+          <option value="cash">💵 Cash</option>
+          <option value="bank_transfer">🏦 Bank Transfer</option>
+          <option value="cheque">📝 Cheque</option>
+          <option value="upi">📱 UPI</option>
+          <option value="online">💻 Online</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input class="inp" type="date" id="donDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Purpose</label>
+        <input class="inp" type="text" id="donPurpose" placeholder="What is this for?">
+      </div>
+      <div class="form-group">
+        <label>Scheme</label>
+        <select class="sel" id="donScheme"></select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Note</label>
+      <textarea class="inp" id="donNote" placeholder="Optional note..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('donModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveDonation()">Save Donation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Expense Modal -->
+<div class="modal-overlay" id="expModal">
+  <div class="modal">
+    <div class="modal-title" id="expModalTitle">📤 Add Expense</div>
+    <input type="hidden" id="expEditId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Reason *</label>
+        <input class="inp" type="text" id="expReason" placeholder="What was it spent on?">
+      </div>
+      <div class="form-group">
+        <label>Amount (₹) *</label>
+        <input class="inp" type="number" id="expAmount" placeholder="0.00" min="1" step="0.01">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Category</label>
+        <select class="sel" id="expCategory">
+          <option value="administration">Administration</option>
+          <option value="education">Education</option>
+          <option value="health">Health</option>
+          <option value="food_relief">Food Relief</option>
+          <option value="infrastructure">Infrastructure</option>
+          <option value="events">Events</option>
+          <option value="salary">Salary</option>
+          <option value="utilities">Utilities</option>
+          <option value="transport">Transport</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Date *</label>
+        <input class="inp" type="date" id="expDate">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Scheme</label>
+        <select class="sel" id="expScheme"></select>
+      </div>
+      <div class="form-group">
+        <label>Approved By</label>
+        <input class="inp" type="text" id="expApproved" placeholder="Name of approver">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Receipt No.</label>
+        <input class="inp" type="text" id="expReceipt" placeholder="Optional">
+      </div>
+    </div>
+    <div class="form-group">
+      <label>Note</label>
+      <textarea class="inp" id="expNote" placeholder="Additional details..."></textarea>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('expModal')">Cancel</button>
+      <button class="btn btn-success" onclick="saveExpense()">Save Expense</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal-overlay" id="userModal">
+  <div class="modal">
+    <div class="modal-title" id="userModalTitle">👤 Add User</div>
+    <input type="hidden" id="userEditId">
+    <div class="form-row">
+      <div class="form-group">
+        <label>Username *</label>
+        <input class="inp" type="text" id="uUsername" placeholder="Lowercase, no spaces">
+      </div>
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input class="inp" type="text" id="uFullName" placeholder="Display name">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Password <span id="pwNote">(min 6 chars)</span></label>
+        <input class="inp" type="password" id="uPassword" placeholder="Enter password">
+      </div>
+      <div class="form-group">
+        <label>Role</label>
+        <select class="sel" id="uRole">
+          <option value="admin">🔑 Admin (full access)</option>
+          <option value="accountant" selected>📊 Accountant (add/edit)</option>
+          <option value="viewer">👁️ Viewer (read only)</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group" id="uActiveWrap" style="display:none">
+      <label>Status</label>
+      <select class="sel" id="uActive">
+        <option value="1">✅ Active</option>
+        <option value="0">🚫 Disabled</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('userModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveUser()">Save User</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Scheme Modal -->
+<div class="modal-overlay" id="schemeModal">
+  <div class="modal">
+    <div class="modal-title" id="schemeModalTitle">📋 Add Scheme</div>
+    <input type="hidden" id="schemeEditId">
+    <div class="form-group">
+      <label>Scheme Name *</label>
+      <input class="inp" type="text" id="sName" placeholder="e.g. Education Drive 2025">
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea class="inp" id="sDesc" placeholder="What is this scheme for?"></textarea>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Budget (₹)</label>
+        <input class="inp" type="number" id="sBudget" placeholder="0" min="0">
+      </div>
+      <div class="form-group">
+        <label>Status</label>
+        <select class="sel" id="sStatus">
+          <option value="active">🟢 Active</option>
+          <option value="paused">🟡 Paused</option>
+          <option value="completed">✅ Completed</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Start Date</label>
+        <input class="inp" type="date" id="sStart">
+      </div>
+      <div class="form-group">
+        <label>End Date</label>
+        <input class="inp" type="date" id="sEnd">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeModal('schemeModal')">Cancel</button>
+      <button class="btn btn-primary" onclick="saveScheme()">Save Scheme</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ─────────────────────────────────────────────
+//  STATE
+// ─────────────────────────────────────────────
+let currentUser = null;
+let schemes = [];
+let donPage = 1, expPage = 1;
+let trendChart = null, catChart = null, reportChart = null;
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+// Auto logout when user leaves tab/browser
+window.addEventListener("pagehide", () => { navigator.sendBeacon("api.php", new URLSearchParams({action: "logout"})); });
+
+window.addEventListener('load', async () => {
+  document.getElementById('todayDate').textContent = new Date().toLocaleDateString('en-IN', { weekday:'long', year:'numeric', month:'long', day:'numeric' });
+
+  // Set default dates
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('donDate').value = today;
+  document.getElementById('expDate').value = today;
+  document.getElementById('rptFrom').value = new Date().getFullYear() + '-01-01';
+  document.getElementById('rptTo').value = today;
+
+  await checkSession();
+  if (currentUser) {
+    await loadSchemes();
+    loadDashboard();
+  }
+});
+
+async function checkSession() {
+  try {
+    const d = await api('api.php?action=check_session');
+    if (!d.success) { window.location.href = 'index.html'; return; }
+    currentUser = d.user;
+    document.getElementById('userName').textContent = currentUser.full_name;
+    document.getElementById('userRole').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+    document.getElementById('userAvatar').textContent = currentUser.full_name.charAt(0).toUpperCase();
+
+    // Hide admin elements for non-admins
+    if (currentUser.role !== 'admin') {
+      document.querySelectorAll('.admin-only').forEach(el => el.style.display = 'none');
+    }
+  } catch(e) {
+    window.location.href = 'index.html';
+  }
+}
+
+// ─────────────────────────────────────────────
+//  API HELPER
+// ─────────────────────────────────────────────
+async function api(url, body = null) {
+  const opts = { headers: { 'Content-Type': 'application/json' } };
+  if (body) { opts.method = 'POST'; opts.body = JSON.stringify(body); }
+  const res = await fetch(url);
+  const data = await res.json();
+  if (data.redirect) { window.location.href = data.redirect; throw new Error('redirect'); }
+  return data;
+}
+async function post(body) {
+  const formData = new FormData();
+  for (const [k, v] of Object.entries(body)) {
+    if (v !== undefined && v !== null) formData.append(k, v);
+  }
+  const res = await fetch('api.php', { method:'POST', body: formData });
+  const data = await res.json();
+  if (data.redirect) { window.location.href = data.redirect; throw new Error('redirect'); }
+  return data;
+}
+
+// ─────────────────────────────────────────────
+//  TOAST
+// ─────────────────────────────────────────────
+function toast(msg, type = 'success') {
+  const icons = { success:'✅', error:'❌', info:'ℹ️' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]}</span><span>${msg}</span>`;
+  document.getElementById('toastContainer').appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='opacity 0.3s'; setTimeout(() => t.remove(), 300); }, 3500);
+}
+
+// ─────────────────────────────────────────────
+//  FORMAT
+// ─────────────────────────────────────────────
+function fmt(n) {
+  return '₹' + parseFloat(n).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+function fmtDate(d) {
+  if (!d) return '—';
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+}
+const catColors = { administration:'#f59e0b', education:'#3b82f6', health:'#ef4444', food_relief:'#10b981', infrastructure:'#8b5cf6', events:'#ec4899', salary:'#06b6d4', utilities:'#f97316', transport:'#84cc16', other:'#94a3b8' };
+
+// ─────────────────────────────────────────────
+//  NAVIGATION
+// ─────────────────────────────────────────────
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item[data-page]').forEach(n => n.classList.remove('active'));
+  const page = document.getElementById('page-' + id);
+  if (page) page.classList.add('active');
+  const activeNav = document.querySelector('.nav-item[data-page="' + id + '"]');
+  if (activeNav) activeNav.classList.add('active');
+  closeSidebar();
+  const loaders = { donations: loadDonations, expenses: loadExpenses, schemes: loadSchemesPage, users: loadUsers, activity: loadActivity, reports: loadReport };
+  if (loaders[id]) loaders[id]();
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  const ov = document.getElementById('sidebarOverlay');
+  if (ov) ov.classList.remove('open');
+}
+
+function toggleSidebar() {
+  const s = document.getElementById('sidebar');
+  const ov = document.getElementById('sidebarOverlay');
+  s.classList.toggle('open');
+  if (ov) ov.classList.toggle('open');
+}
+
+// ─────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+document.querySelectorAll('.modal-overlay').forEach(o => {
+  o.addEventListener('click', e => { if (e.target === o) o.classList.remove('open'); });
+});
+
+// ─────────────────────────────────────────────
+//  DASHBOARD
+// ─────────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const d = await api('api.php?action=get_dashboard');
+    if (!d.success) return;
+    const s = d.stats;
+
+    document.getElementById('statTotalDon').textContent = fmt(s.total_donations);
+    document.getElementById('statTotalExp').textContent = fmt(s.total_expenses);
+    document.getElementById('statBalance').textContent  = fmt(s.balance);
+    document.getElementById('statDonors').textContent   = s.total_donors;
+    document.getElementById('statMonthDon').textContent = `This month: ${fmt(s.this_month_donations)}`;
+    document.getElementById('statMonthExp').textContent = `This month: ${fmt(s.this_month_expenses)}`;
+    document.getElementById('statExpCount').textContent = `${s.total_expenses_count} expense records`;
+
+    // Header
+    document.getElementById('hdrDonVal').textContent = fmt(s.total_donations);
+    document.getElementById('hdrExpVal').textContent = fmt(s.total_expenses);
+    document.getElementById('hdrBalVal').textContent = fmt(s.balance);
+    document.getElementById('hdrBal').className = 'balance-pill ' + (s.balance >= 0 ? 'pos' : 'neg');
+
+    // Recent
+    const tbody = document.getElementById('recentTbody');
+    if (!d.recent || !d.recent.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="loading-row">No transactions yet.</td></tr>';
+    } else {
+      tbody.innerHTML = d.recent.map(r => `
+        <tr>
+          <td>${r.type === 'donation' ? '<span class="tag tag-saffron">💰 Donation</span>' : '<span class="tag tag-blue">📤 Expense</span>'}</td>
+          <td style="font-weight:600">${r.name}</td>
+          <td style="font-weight:700;color:${r.type==='donation'?'#4ade80':'#60a5fa'}">${fmt(r.amount)}</td>
+          <td>${fmtDate(r.date)}</td>
+          <td style="color:var(--text-dim);font-size:12px">${r.note || '—'}</td>
+        </tr>`).join('');
+    }
+
+    // Trend chart
+    const labels = d.trend.map(t => t.month);
+    const donData = d.trend.map(t => parseFloat(t.donations));
+    if (trendChart) trendChart.destroy();
+    trendChart = new Chart(document.getElementById('trendChart'), {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Donations',
+          data: donData,
+          backgroundColor: 'rgba(255,107,43,0.7)',
+          borderRadius: 6,
+        }]
+      },
+      options: { responsive:true, plugins:{legend:{display:false}}, scales:{ x:{ticks:{color:'#64748b'},grid:{display:false}}, y:{ticks:{color:'#64748b',callback:v=>'₹'+v.toLocaleString('en-IN')},grid:{color:'rgba(255,255,255,0.05)'}} } }
+    });
+
+    // Category pie chart
+    if (d.expense_categories && d.expense_categories.length) {
+      if (catChart) catChart.destroy();
+      catChart = new Chart(document.getElementById('catChart'), {
+        type: 'doughnut',
+        data: {
+          labels: d.expense_categories.map(c => c.category.replace('_',' ')),
+          datasets: [{
+            data: d.expense_categories.map(c => parseFloat(c.total)),
+            backgroundColor: d.expense_categories.map(c => catColors[c.category] || '#94a3b8'),
+            borderWidth: 2,
+            borderColor: '#0f1e35'
+          }]
+        },
+        options: { responsive:true, plugins:{ legend:{ position:'bottom', labels:{ color:'#94a3b8', font:{size:11}, padding:10 } } }, cutout:'60%' }
+      });
+    }
+  } catch(e) { console.error(e); }
+}
+
+function refreshData() {
+  loadDashboard();
+  toast('Data refreshed', 'info');
+}
+
+// ─────────────────────────────────────────────
+//  SCHEMES (for dropdowns)
+// ─────────────────────────────────────────────
+async function loadSchemes() {
+  const d = await api('api.php?action=get_schemes');
+  if (d.success) {
+    schemes = d.data;
+    populateSchemeDropdowns();
+  }
+}
+
+function populateSchemeDropdowns() {
+  const opts = '<option value="">— No Scheme —</option>' + schemes.map(s => `<option value="${s.name}">${s.name}</option>`).join('');
+  document.getElementById('donScheme').innerHTML = opts;
+  document.getElementById('expScheme').innerHTML = opts;
+}
+
+// ─────────────────────────────────────────────
+//  DONATIONS
+// ─────────────────────────────────────────────
+async function loadDonations() {
+  const search = document.getElementById('donSearch').value;
+  const from   = document.getElementById('donFrom').value;
+  const to     = document.getElementById('donTo').value;
+  const url    = `api.php?action=get_donations&page=${donPage}&search=${encodeURIComponent(search)}&from=${from}&to=${to}`;
+
+  document.getElementById('donTbody').innerHTML = '<tr class="loading-row"><td colspan="9">Loading...</td></tr>';
+  const d = await api(url);
+  if (!d.success) return;
+
+  const canEdit = currentUser && (currentUser.role === 'admin' || currentUser.role === 'accountant');
+  const canDel  = currentUser && currentUser.role === 'admin';
+
+  if (!d.data.length) {
+    document.getElementById('donTbody').innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="icon">💰</div><p>No donations found</p></div></td></tr>';
+  } else {
+    document.getElementById('donTbody').innerHTML = d.data.map((r,i) => `
+      <tr>
+        <td style="color:var(--text-dim)">${(donPage-1)*20+i+1}</td>
+        <td style="font-weight:600">${r.donor_name}</td>
+        <td style="font-weight:700;color:#4ade80">${fmt(r.amount)}</td>
+        <td><span class="tag tag-yellow">${r.payment_mode.replace('_',' ')}</span></td>
+        <td style="color:var(--text-dim)">${r.purpose || '—'}</td>
+        <td>${r.scheme ? `<span class="tag tag-purple">${r.scheme}</span>` : '—'}</td>
+        <td>${fmtDate(r.date)}</td>
+        <td style="color:var(--text-dim)">${r.added_by || '—'}</td>
+        <td>
+          ${canEdit ? `<button class="btn btn-ghost btn-sm" onclick="editDonation(${JSON.stringify(r).replace(/"/g,'&quot;')})">✏️</button>` : ''}
+          ${canDel  ? `<button class="btn btn-danger btn-sm" onclick="deleteDonation(${r.id})">🗑️</button>` : ''}
+        </td>
+      </tr>`).join('');
+  }
+
+  renderPagination('donPagination', donPage, d.pages, p => { donPage = p; loadDonations(); });
+}
+
+function clearDonFilters() {
+  document.getElementById('donSearch').value = '';
+  document.getElementById('donFrom').value = '';
+  document.getElementById('donTo').value = '';
+  donPage = 1; loadDonations();
+}
+
+function showAddDonation() {
+  document.getElementById('donModalTitle').textContent = '💰 Add Donation';
+  document.getElementById('donEditId').value = '';
+  document.getElementById('donDonor').value = '';
+  document.getElementById('donAmount').value = '';
+  document.getElementById('donMode').value = 'cash';
+  document.getElementById('donDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('donPurpose').value = '';
+  document.getElementById('donScheme').value = '';
+  document.getElementById('donNote').value = '';
+  openModal('donModal');
+}
+
+function editDonation(r) {
+  document.getElementById('donModalTitle').textContent = '✏️ Edit Donation';
+  document.getElementById('donEditId').value = r.id;
+  document.getElementById('donDonor').value = r.donor_name;
+  document.getElementById('donAmount').value = r.amount;
+  document.getElementById('donMode').value = r.payment_mode;
+  document.getElementById('donDate').value = r.date;
+  document.getElementById('donPurpose').value = r.purpose || '';
+  document.getElementById('donScheme').value = r.scheme || '';
+  document.getElementById('donNote').value = r.note || '';
+  openModal('donModal');
+}
+
+async function saveDonation() {
+  const editId = document.getElementById('donEditId').value;
+  const body = {
+    action: editId ? 'edit_donation' : 'add_donation',
+    id: editId || undefined,
+    donor_name:   document.getElementById('donDonor').value.trim(),
+    amount:       document.getElementById('donAmount').value,
+    payment_mode: document.getElementById('donMode').value,
+    date:         document.getElementById('donDate').value,
+    purpose:      document.getElementById('donPurpose').value.trim(),
+    scheme:       document.getElementById('donScheme').value,
+    note:         document.getElementById('donNote').value.trim()
+  };
+  const d = await post(body);
+  if (d.success) {
+    toast(d.message); closeModal('donModal');
+    loadDashboard(); loadDonations();
+  } else toast(d.message, 'error');
+}
+
+async function deleteDonation(id) {
+  if (!confirm('Delete this donation record?')) return;
+  const d = await post({ action:'delete_donation', id });
+  if (d.success) { toast(d.message); loadDashboard(); loadDonations(); }
+  else toast(d.message, 'error');
+}
+
+// ─────────────────────────────────────────────
+//  EXPENSES
+// ─────────────────────────────────────────────
+async function loadExpenses() {
+  const search = document.getElementById('expSearch').value;
+  const cat    = document.getElementById('expCat').value;
+  const from   = document.getElementById('expFrom').value;
+  const to     = document.getElementById('expTo').value;
+  const url    = `api.php?action=get_expenses&page=${expPage}&search=${encodeURIComponent(search)}&category=${cat}&from=${from}&to=${to}`;
+
+  document.getElementById('expTbody').innerHTML = '<tr class="loading-row"><td colspan="9">Loading...</td></tr>';
+  const d = await api(url);
+  if (!d.success) return;
+
+  const canEdit = currentUser && (currentUser.role === 'admin' || currentUser.role === 'accountant');
+  const canDel  = currentUser && currentUser.role === 'admin';
+
+  if (!d.data.length) {
+    document.getElementById('expTbody').innerHTML = '<tr><td colspan="9"><div class="empty-state"><div class="icon">📤</div><p>No expenses found</p></div></td></tr>';
+  } else {
+    document.getElementById('expTbody').innerHTML = d.data.map((r,i) => `
+      <tr>
+        <td style="color:var(--text-dim)">${(expPage-1)*20+i+1}</td>
+        <td style="font-weight:600">${r.reason}</td>
+        <td><span class="tag" style="background:${catColors[r.category]}22;color:${catColors[r.category]}">${r.category.replace('_',' ')}</span></td>
+        <td style="font-weight:700;color:#60a5fa">${fmt(r.amount)}</td>
+        <td>${fmtDate(r.date)}</td>
+        <td>${r.scheme ? `<span class="tag tag-purple">${r.scheme}</span>` : '—'}</td>
+        <td style="color:var(--text-dim)">${r.approved_by || '—'}</td>
+        <td style="color:var(--text-dim)">${r.added_by || '—'}</td>
+        <td>
+          ${canEdit ? `<button class="btn btn-ghost btn-sm" onclick="editExpense(${JSON.stringify(r).replace(/"/g,'&quot;')})">✏️</button>` : ''}
+          ${canDel  ? `<button class="btn btn-danger btn-sm" onclick="deleteExpense(${r.id})">🗑️</button>` : ''}
+        </td>
+      </tr>`).join('');
+  }
+
+  renderPagination('expPagination', expPage, d.pages, p => { expPage = p; loadExpenses(); });
+}
+
+function clearExpFilters() {
+  document.getElementById('expSearch').value = '';
+  document.getElementById('expCat').value = '';
+  document.getElementById('expFrom').value = '';
+  document.getElementById('expTo').value = '';
+  expPage = 1; loadExpenses();
+}
+
+function showAddExpense() {
+  document.getElementById('expModalTitle').textContent = '📤 Add Expense';
+  document.getElementById('expEditId').value = '';
+  document.getElementById('expReason').value = '';
+  document.getElementById('expAmount').value = '';
+  document.getElementById('expCategory').value = 'other';
+  document.getElementById('expDate').value = new Date().toISOString().split('T')[0];
+  document.getElementById('expScheme').value = '';
+  document.getElementById('expApproved').value = '';
+  document.getElementById('expReceipt').value = '';
+  document.getElementById('expNote').value = '';
+  openModal('expModal');
+}
+
+function editExpense(r) {
+  document.getElementById('expModalTitle').textContent = '✏️ Edit Expense';
+  document.getElementById('expEditId').value = r.id;
+  document.getElementById('expReason').value = r.reason;
+  document.getElementById('expAmount').value = r.amount;
+  document.getElementById('expCategory').value = r.category;
+  document.getElementById('expDate').value = r.date;
+  document.getElementById('expScheme').value = r.scheme || '';
+  document.getElementById('expApproved').value = r.approved_by || '';
+  document.getElementById('expReceipt').value = r.receipt_no || '';
+  document.getElementById('expNote').value = r.note || '';
+  openModal('expModal');
+}
+
+async function saveExpense() {
+  const editId = document.getElementById('expEditId').value;
+  const body = {
+    action: editId ? 'edit_expense' : 'add_expense',
+    id: editId || undefined,
+    reason:      document.getElementById('expReason').value.trim(),
+    amount:      document.getElementById('expAmount').value,
+    category:    document.getElementById('expCategory').value,
+    date:        document.getElementById('expDate').value,
+    scheme:      document.getElementById('expScheme').value,
+    approved_by: document.getElementById('expApproved').value.trim(),
+    receipt_no:  document.getElementById('expReceipt').value.trim(),
+    note:        document.getElementById('expNote').value.trim()
+  };
+  const d = await post(body);
+  if (d.success) {
+    toast(d.message); closeModal('expModal');
+    loadDashboard(); loadExpenses();
+  } else toast(d.message, 'error');
+}
+
+async function deleteExpense(id) {
+  if (!confirm('Delete this expense record?')) return;
+  const d = await post({ action:'delete_expense', id });
+  if (d.success) { toast(d.message); loadDashboard(); loadExpenses(); }
+  else toast(d.message, 'error');
+}
+
+// ─────────────────────────────────────────────
+//  SCHEMES PAGE
+// ─────────────────────────────────────────────
+async function loadSchemesPage() {
+  await loadSchemes();
+  const grid = document.getElementById('schemesGrid');
+  const colors = ['', 'green', 'blue', 'purple', '', 'green', 'blue', 'purple'];
+  if (!schemes.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="icon">📋</div><p>No schemes yet</p></div>';
+    return;
+  }
+  grid.innerHTML = schemes.map((s,i) => {
+    const pct = s.budget > 0 ? Math.min(100, Math.round((s.spent/s.budget)*100)) : 0;
+    const remaining = s.budget - s.spent;
+    return `
+    <div class="scheme-card ${colors[i%colors.length]}">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px">
+        <div class="scheme-name">${s.name}</div>
+        <span class="tag ${s.status==='active'?'tag-green':s.status==='paused'?'tag-yellow':'tag-gray'}">${s.status}</span>
+      </div>
+      <div class="scheme-desc">${s.description || 'No description'}</div>
+      ${s.budget > 0 ? `
+        <div class="scheme-progress">
+          <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-dim)">
+            <span>Budget Used</span><span>${pct}%</span>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${pct>90?'#ef4444':pct>70?'#f59e0b':'var(--saffron)'}"></div></div>
+        </div>` : ''}
+      <div class="scheme-nums">
+        <div class="scheme-num"><div class="label">Received</div><div class="val" style="color:#4ade80">${fmt(s.donated)}</div></div>
+        <div class="scheme-num"><div class="label">Spent</div><div class="val" style="color:#60a5fa">${fmt(s.spent)}</div></div>
+        ${s.budget > 0 ? `<div class="scheme-num"><div class="label">Remaining</div><div class="val" style="color:${remaining>=0?'#a78bfa':'#fca5a5'}">${fmt(Math.abs(remaining))}</div></div>` : ''}
+      </div>
+      ${currentUser && currentUser.role === 'admin' ? `
+      <div style="display:flex;gap:8px;margin-top:14px">
+        <button class="btn btn-ghost btn-sm" onclick="editScheme(${JSON.stringify(s).replace(/"/g,'&quot;')})">✏️ Edit</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteScheme(${s.id})">🗑️</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function showAddScheme() {
+  document.getElementById('schemeModalTitle').textContent = '📋 Add Scheme';
+  document.getElementById('schemeEditId').value = '';
+  document.getElementById('sName').value = '';
+  document.getElementById('sDesc').value = '';
+  document.getElementById('sBudget').value = '';
+  document.getElementById('sStatus').value = 'active';
+  document.getElementById('sStart').value = new Date().toISOString().split('T')[0];
+  document.getElementById('sEnd').value = '';
+  openModal('schemeModal');
+}
+function editScheme(s) {
+  document.getElementById('schemeModalTitle').textContent = '✏️ Edit Scheme';
+  document.getElementById('schemeEditId').value = s.id;
+  document.getElementById('sName').value = s.name;
+  document.getElementById('sDesc').value = s.description || '';
+  document.getElementById('sBudget').value = s.budget;
+  document.getElementById('sStatus').value = s.status;
+  document.getElementById('sStart').value = s.start_date || '';
+  document.getElementById('sEnd').value = s.end_date || '';
+  openModal('schemeModal');
+}
+async function saveScheme() {
+  const editId = document.getElementById('schemeEditId').value;
+  const body = {
+    action: editId ? 'edit_scheme' : 'add_scheme', id: editId || undefined,
+    name: document.getElementById('sName').value.trim(),
+    description: document.getElementById('sDesc').value.trim(),
+    budget: document.getElementById('sBudget').value || 0,
+    status: document.getElementById('sStatus').value,
+    start_date: document.getElementById('sStart').value,
+    end_date: document.getElementById('sEnd').value
+  };
+  if (!body.name) { toast('Scheme name required', 'error'); return; }
+  const d = await post(body);
+  if (d.success) { toast(d.message); closeModal('schemeModal'); loadSchemesPage(); }
+  else toast(d.message, 'error');
+}
+async function deleteScheme(id) {
+  if (!confirm('Delete this scheme?')) return;
+  const d = await post({ action:'delete_scheme', id });
+  if (d.success) { toast(d.message); loadSchemesPage(); }
+  else toast(d.message, 'error');
+}
+
+// ─────────────────────────────────────────────
+//  REPORTS
+// ─────────────────────────────────────────────
+async function loadReport() {
+  const from = document.getElementById('rptFrom').value;
+  const to   = document.getElementById('rptTo').value;
+  const type = document.getElementById('rptType').value;
+  const d = await api(`api.php?action=get_report&from=${from}&to=${to}&type=${type}`);
+  if (!d.success) return;
+
+  document.getElementById('rptDon').textContent = fmt(d.total_don);
+  document.getElementById('rptExp').textContent = fmt(d.total_exp);
+  document.getElementById('rptNet').textContent = fmt(d.total_don - d.total_exp);
+  document.getElementById('rptChartTitle').textContent = (type === 'monthly' ? 'Monthly' : 'Yearly') + ' Breakdown';
+
+  const labels = [...new Set([...d.donations.map(x=>x.period), ...d.expenses.map(x=>x.period)])];
+  const donMap = Object.fromEntries(d.donations.map(x=>[x.period,parseFloat(x.total)]));
+  const expMap = Object.fromEntries(d.expenses.map(x=>[x.period,parseFloat(x.total)]));
+
+  if (reportChart) reportChart.destroy();
+  reportChart = new Chart(document.getElementById('reportChart'), {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [
+        { label:'Donations', data: labels.map(l=>donMap[l]||0), backgroundColor:'rgba(255,107,43,0.7)', borderRadius:5 },
+        { label:'Expenses',  data: labels.map(l=>expMap[l]||0), backgroundColor:'rgba(59,130,246,0.7)', borderRadius:5 }
+      ]
+    },
+    options: { responsive:true, plugins:{ legend:{ labels:{ color:'#94a3b8' } } }, scales:{ x:{ticks:{color:'#64748b'},grid:{display:false}}, y:{ticks:{color:'#64748b',callback:v=>'₹'+v.toLocaleString('en-IN')},grid:{color:'rgba(255,255,255,0.05)'}} } }
+  });
+}
+
+// ─────────────────────────────────────────────
+//  USERS
+// ─────────────────────────────────────────────
+async function loadUsers() {
+  const d = await api('api.php?action=get_users');
+  if (!d.success) return;
+  document.getElementById('userTbody').innerHTML = d.data.map((u,i) => `
+    <tr>
+      <td style="color:var(--text-dim)">${i+1}</td>
+      <td style="font-weight:700">${u.username} ${u.username==='pritam'?'<span class="tag tag-saffron">Main Admin</span>':''}</td>
+      <td>${u.full_name}</td>
+      <td><span class="role-badge role-${u.role}">${u.role}</span></td>
+      <td><span class="tag ${u.is_active?'tag-green':'tag-red'}">${u.is_active?'Active':'Disabled'}</span></td>
+      <td style="color:var(--text-dim)">${fmtDate(u.created_at.split(' ')[0])}</td>
+      <td>
+        <button class="btn btn-ghost btn-sm" onclick="editUser(${JSON.stringify(u).replace(/"/g,'&quot;')})">✏️ Edit</button>
+        ${u.username !== 'pritam' ? `<button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id},'${u.username}')">🗑️</button>` : ''}
+      </td>
+    </tr>`).join('');
+}
+
+function showAddUser() {
+  document.getElementById('userModalTitle').textContent = '👤 Add User';
+  document.getElementById('userEditId').value = '';
+  document.getElementById('uUsername').value = '';
+  document.getElementById('uFullName').value = '';
+  document.getElementById('uPassword').value = '';
+  document.getElementById('uRole').value = 'accountant';
+  document.getElementById('uUsername').disabled = false;
+  document.getElementById('pwNote').textContent = '(min 6 chars)';
+  document.getElementById('uActiveWrap').style.display = 'none';
+  openModal('userModal');
+}
+function editUser(u) {
+  document.getElementById('userModalTitle').textContent = '✏️ Edit User';
+  document.getElementById('userEditId').value = u.id;
+  document.getElementById('uUsername').value = u.username;
+  document.getElementById('uUsername').disabled = true;
+  document.getElementById('uFullName').value = u.full_name;
+  document.getElementById('uPassword').value = '';
+  document.getElementById('uRole').value = u.role;
+  document.getElementById('uActive').value = u.is_active;
+  document.getElementById('uActiveWrap').style.display = 'block';
+  document.getElementById('pwNote').textContent = '(leave blank to keep current)';
+  openModal('userModal');
+}
+async function saveUser() {
+  const editId = document.getElementById('userEditId').value;
+  const body = {
+    action: editId ? 'edit_user' : 'add_user',
+    id: editId || undefined,
+    username:     document.getElementById('uUsername').value.trim(),
+    full_name:    document.getElementById('uFullName').value.trim(),
+    role:         document.getElementById('uRole').value,
+    is_active:    document.getElementById('uActive').value,
+    new_password: document.getElementById('uPassword').value
+  };
+  if (!editId) body.password = body.new_password;
+  const d = await post(body);
+  if (d.success) { toast(d.message); closeModal('userModal'); loadUsers(); }
+  else toast(d.message, 'error');
+}
+async function deleteUser(id, username) {
+  if (!confirm(`Delete user "${username}"? This cannot be undone.`)) return;
+  const d = await post({ action:'delete_user', id });
+  if (d.success) { toast(d.message); loadUsers(); }
+  else toast(d.message, 'error');
+}
+
+// ─────────────────────────────────────────────
+//  ACTIVITY LOG
+// ─────────────────────────────────────────────
+async function loadActivity() {
+  const d = await api('api.php?action=get_activity&limit=100');
+  if (!d.success) return;
+  const actionColors = { LOGIN_SUCCESS:'tag-green', LOGIN_FAILED:'tag-red', LOGOUT:'tag-gray', ADD_DONATION:'tag-saffron', ADD_EXPENSE:'tag-blue', DELETE_DONATION:'tag-red', DELETE_EXPENSE:'tag-red', ADD_USER:'tag-purple', DELETE_USER:'tag-red', EDIT_DONATION:'tag-yellow', EDIT_EXPENSE:'tag-yellow' };
+  document.getElementById('actTbody').innerHTML = d.data.map(r => `
+    <tr>
+      <td style="color:var(--text-dim);font-size:12px">${r.created_at}</td>
+      <td style="font-weight:600">${r.user}</td>
+      <td><span class="tag ${actionColors[r.action]||'tag-gray'}">${r.action.replace(/_/g,' ')}</span></td>
+      <td style="color:var(--text-dim)">${r.details || '—'}</td>
+      <td style="color:var(--text-dim);font-size:12px">${r.ip_address}</td>
+    </tr>`).join('');
+}
+
+// ─────────────────────────────────────────────
+//  PAGINATION
+// ─────────────────────────────────────────────
+function renderPagination(containerId, current, total, callback) {
+  const c = document.getElementById(containerId);
+  if (total <= 1) { c.innerHTML = ''; return; }
+  let html = '';
+  html += `<button class="page-btn" onclick="(${callback.toString()})(${current-1})" ${current===1?'disabled style="opacity:0.3"':''}>‹</button>`;
+  for (let i=1;i<=total;i++) {
+    if (i===1||i===total||Math.abs(i-current)<=1) html += `<button class="page-btn ${i===current?'active':''}" onclick="(${callback.toString()})(${i})">${i}</button>`;
+    else if (Math.abs(i-current)===2) html += `<span style="color:var(--text-dim);padding:0 4px">…</span>`;
+  }
+  html += `<button class="page-btn" onclick="(${callback.toString()})(${current+1})" ${current===total?'disabled style="opacity:0.3"':''}>›</button>`;
+  c.innerHTML = html;
+}
+
+// ─────────────────────────────────────────────
+//  LOGOUT
+// ─────────────────────────────────────────────
+async function doLogout() {
+  if (!confirm('Logout from NGO Accounts?')) return;
+  await post({ action:'logout' });
+  window.location.href = 'index.html';
+}
+</script>
+</body>
+</html>
